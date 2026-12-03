@@ -1,0 +1,41 @@
+---
+import { getCollection } from 'astro:content'
+
+interface Props {
+  document: 'terms' | 'privacy'
+}
+
+const { document } = Astro.props
+const prefix = `legal/${document}/`
+const entries = await getCollection('docs', (entry) => !entry.data.draft && entry.id.startsWith(prefix))
+const versions = entries.flatMap(({ id }) => {
+  const date = id.slice(prefix.length)
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return []
+
+  const utcMidnight = new Date(`${date}T00:00:00Z`)
+  if (Number.isNaN(utcMidnight.getTime()) || !utcMidnight.toISOString().startsWith(date)) {
+    throw new Error(`Invalid legal version date: ${id}`)
+  }
+
+  return [{ date, href: `/${id}/`, effectiveAt: Date.parse(`${date}T00:00:00+09:00`) }]
+}).sort((a, b) => b.effectiveAt - a.effectiveAt)
+
+if (versions.length === 0) throw new Error(`No dated legal versions found: ${document}`)
+---
+
+<ul>
+  {versions.map(({ date, href, effectiveAt }) => (
+    <li><a href={href} data-legal-effective-at={effectiveAt}>{date}施行版</a></li>
+  ))}
+</ul>
+
+<script>
+  const now = Date.now()
+  const versions = document.querySelectorAll<HTMLAnchorElement>('a[data-legal-effective-at]')
+  for (const version of versions) {
+    if (Number(version.dataset.legalEffectiveAt) <= now) {
+      location.replace(version.href + location.search + location.hash)
+      break
+    }
+  }
+</script>
