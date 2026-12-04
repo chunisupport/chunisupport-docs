@@ -28,21 +28,28 @@ npm run preview
 
 - [お知らせの書き方](docs/announcements.md)
 
-## Cloudflare Pages
+## Cloudflare Workers
 
-Cloudflare PagesでGitリポジトリを接続し、次の値を設定します。
+Astro の静的出力 `dist` を Workers Static Assets で配信します。本番とステージングの 2 Worker 構成で運用します。
 
-| 設定 | 値 |
-| --- | --- |
-| Framework preset | Astro |
-| Build command | `npm run build` |
-| Build output directory | `dist` |
-| Environment variable | `NODE_VERSION=22.23.4` |
-| Environment variable | `SITE_URL=https://docs.chunisupport.net` |
+### ローカル確認
 
-このサイトは静的出力です。Cloudflare Workers用のAstroアダプターやWrangler設定は使用しません。
+```sh
+npm run preview:workers
+```
 
-develop環境では、ビルド時の環境変数を`SITE_URL=https://develop.chunisupport-docs.pages.dev`に変更します。
+独自 404 ページ、`public/_headers`、`public/_redirects` を含む配信を確認できます。
+
+### Workers Builds の設定
+
+| 設定 | 本番 (`chunisupport-docs`) | ステージング (`chunisupport-docs-staging`) |
+| --- | --- | --- |
+| Production branch | `main` | `develop` |
+| Build command | `npm run build` | `npm run build` |
+| Deploy command | `npx wrangler deploy --env=""` | `npx wrangler deploy --env staging` |
+| Custom Domain | `docs.chunisupport.net` | `docs.chunisup-dev.f5.si` |
+| `NODE_VERSION` | `22.23.4` | `22.23.4` |
+| `SITE_URL` | `https://docs.chunisupport.net` | `https://docs.chunisup-dev.f5.si` |
 
 ## 環境変数
 
@@ -52,4 +59,4 @@ develop環境では、ビルド時の環境変数を`SITE_URL=https://develop.ch
 - `PUBLIC_BOOKMARKLET_ENTRYPOINT`: 読み込むJavaScriptファイル名
 - `PUBLIC_STATIC_API_BASE_URL`: キャッシュ済み静的APIデータのベースURL
 
-未設定時は `astro.config.mjs` の既定値を使用します。Cloudflare Pagesで変更する場合は、ビルド時の環境変数として設定してください。
+未設定時は `astro.config.mjs` の既定値を使用します。Cloudflare Workers Builds で変更する場合は、ビルド時の環境変数（Build variables）として設定してください。

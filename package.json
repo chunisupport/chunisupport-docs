@@ -12,7 +12,8 @@
     "build": "astro check && astro build",
     "test": "node --experimental-strip-types --test src/lib/legacyAnchorRedirect.test.ts src/lib/responsiveTables.test.ts",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "preview:workers": "npm run build && wrangler dev"
   },
   "dependencies": {
     "@astrojs/starlight": "^0.42.8",
@@ -25,6 +26,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.9",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "wrangler": "^4.171.0"
   }
 }
