@@ -468,7 +468,7 @@ Content-Type: application/json
 
 ## PATCH `/v1/songs/chart-constant`
 
-通常楽曲の既存譜面について、公式ID・難易度名の先頭3文字・譜面定数だけを指定して更新します。更新後は `is_const_unknown` が `false` になります。
+通常楽曲の既存譜面について、公式ID・難易度名の先頭3文字を指定し、譜面定数と定数不明状態（`is_const_unknown`）を更新します。定数が確定した場合は `is_const_unknown: false`、確定済みの定数を未確定に戻す場合は `is_const_unknown: true` と暫定の譜面定数を送ります。
 
 **権限**: `read_write` トークン、および EDITOR または ADMIN
 
@@ -487,7 +487,8 @@ Content-Type: application/json
 {
   "official_idx": "202",
   "difficulty": "MAS",
-  "const": 14.7
+  "const": 14.7,
+  "is_const_unknown": false
 }
 ```
 
@@ -495,7 +496,10 @@ Content-Type: application/json
 | ---------- | -- | ---- | ---- |
 | `official_idx` | string | ✓ | 公式ID（最大10文字） |
 | `difficulty` | string | ✓ | 難易度名の先頭3文字。`BAS` / `ADV` / `EXP` / `MAS` / `ULT`（大文字・小文字を区別しない） |
-| `const` | number | ✓ | 譜面定数（0.0～16.0、小数第1位まで） |
+| `const` | number | ✓ | 譜面定数（1.0～16.0、小数第1位まで）。対象譜面の公式表示レベル帯に収まる必要があります。`is_const_unknown` が `true` の場合は暫定値として保存します |
+| `is_const_unknown` | boolean | ✓ | 定数不明状態。`false` で確定、`true` で未確定として保存します |
+
+**公式表示レベルとの整合**: `const` は対象譜面の公式表示レベル帯に収まる値だけを受け付けます。レベル10以上は 0.5 幅で、公式レベル "15" なら 15.0〜15.4、"15+" なら 15.5〜15.9 です。レベル10未満は "9" なら 9.0、"9+" なら 9.5 だけです。
 
 **レスポンス**: 200 OK
 
@@ -510,5 +514,6 @@ Content-Type: application/json
 | `forbidden` | 403 | `read_write` トークン、または EDITOR / ADMIN 権限が必要です |
 | `song_not_found` | 404 | 公式IDに対応する通常楽曲が見つかりません |
 | `chart_not_found` | 404 | 対象難易度の譜面が存在しません |
+| `chart_constant_out_of_level` | 422 | 譜面定数が対象譜面の公式表示レベル帯から外れています |
 
 </details>
