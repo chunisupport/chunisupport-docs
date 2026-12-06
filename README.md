@@ -47,6 +47,7 @@ npm run preview:workers
 | Production branch | `main` | `develop` |
 | Build command | `npm run build` | `npm run build` |
 | Deploy command | `npx wrangler deploy --env=""` | `npx wrangler deploy --env staging` |
+| Preview builds | 無効 | 有効（Preview command: `npx wrangler preview --env staging`、PRにプレビューURLがコメントされる） |
 | Custom Domain | `docs.chunisupport.net` | `docs.chunisup-dev.f5.si` |
 | `NODE_VERSION` | `22.23.4` | `22.23.4` |
 | `SITE_URL` | `https://docs.chunisupport.net` | `https://docs.chunisup-dev.f5.si` |
