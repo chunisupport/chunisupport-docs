@@ -20,6 +20,7 @@
       "name": "chunisupport-docs-staging",
       "workers_dev": true,
       "preview_urls": true,
+      "previews": {},
       "routes": [
         {
           "pattern": "docs.chunisup-dev.f5.si",
