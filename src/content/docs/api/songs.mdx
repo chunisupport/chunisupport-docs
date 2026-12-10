@@ -361,8 +361,8 @@ Authorization: Bearer <APIトークン>
       "score": 1009566,
       "clear_lamp": "ABSOLUTE",
       "combo_lamp": "ALL JUSTICE",
-      "full_chain": null,
-      "updated_at": "2026-06-21T23:58:02+09:00"
+      "full_chain": "FULL CHAIN RAINBOW",
+      "updated_at": "2026-12-10T10:30:00+09:00"
     },
     {
       "score": 1008280,
@@ -381,8 +381,10 @@ Authorization: Bearer <APIトークン>
 | `entries[].score` | number | スコア |
 | `entries[].clear_lamp` | string \| null | クリアランプ名称 |
 | `entries[].combo_lamp` | string \| null | コンボランプ名称 |
-| `entries[].full_chain` | string \| null | フルチェイン名称 |
+| `entries[].full_chain` | string \| null | フルチェイン（`FULL CHAIN GOLD`、`FULL CHAIN PLATINUM`、`FULL CHAIN RAINBOW`。フルチェインなしの場合は `null`） |
 | `entries[].updated_at` | string | 更新日時（ISO8601） |
+
+CHUNITHM Mate PLUSで公式側のフルチェインが虹に更新された記録は、利用者がスコアを再取得すると反映されます。
 
 **エラー**:
 
