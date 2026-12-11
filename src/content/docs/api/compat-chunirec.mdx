@@ -32,10 +32,11 @@ chunirecとの互換性を持つエンドポイントです。`/v1` と同様に
 | HTTP / `error.code` | `error.message` | 説明 |
 | --- | --- | --- |
 | 400 | `bad request.` | 互換仕様上の不正リクエスト。入力検証エラーは下記の503に変換されます |
+| 403 | `invalid token.` | APIトークン未指定・無効 |
 | 404 | `not found.` | 対象の楽曲・ユーザーが存在しない、または閲覧権限がない場合など |
 | 405 | `the requested method is not allowed.` | 互換仕様上のメソッド不許可 |
 | 429 | `too many requests.` | レート制限の超過 |
-| 503 | `service unavailable.` | APIトークン未指定・無効、入力検証エラー、メンテナンス中、サーバー内部エラーなど |
+| 503 | `service unavailable.` | 入力検証エラー、メンテナンス中、サーバー内部エラーなど |
 
 `additional_message` は現在、空文字列です。標準APIの `invalid_token`、`validation_failed`、`user_not_found` などの文字列コードは返しません。
 
@@ -409,7 +410,9 @@ Authorization: Bearer <APIトークン>
 
 ## GET `/compat/chunirec/2.0/users/show`
 
-Deprecatedです。新規利用には `GET /compat/chunirec/2.0/records/profile` を使用してください。既存利用者向けに `rating`・`rating_max` を文字列で返します。それ以外のレスポンス項目とアクセス制御は `records/profile` と同じです。
+Deprecatedです。新規利用には `GET /compat/chunirec/2.0/records/profile` を使用してください。既存利用者向けに `rating`・`rating_max` を文字列で返します。それ以外のプロフィール項目とアクセス制御は `records/profile` と同じです。
+
+chunirec の `users/show` はアカウント情報を返すため、互換元のアカウント情報の項目（`user_name`・`lang`・`is_protected`・`user_description`・`default_region`）も追加で返します。ChuniSupport に対応するデータがない項目は `null` です。
 
 指定されたユーザーのプロフィールをchunirec互換形式で取得します。
 
@@ -440,13 +443,23 @@ Authorization: Bearer <APIトークン>
   "classemblem": "inf",
   "classemblem_base": null,
   "is_joined_team": null,
-  "updated_at": "2026-06-22T08:39:49+09:00"
+  "updated_at": "2026-06-22T08:39:49+09:00",
+  "user_name": "kjumanenobikto",
+  "lang": null,
+  "is_protected": null,
+  "user_description": null,
+  "default_region": null
 }
 ```
 
 | フィールド | 型 | 説明 |
 | ---------- | -- | ---- |
 | `user_id` | number | 内部ユーザーIDを公開しないため常に `0` |
+| `user_name` | string | 対象のユーザー名 |
+| `lang` | null | 言語設定（ChuniSupportでは保持しないため常に `null`） |
+| `is_protected` | null | 非公開設定（現在は常に `null`） |
+| `user_description` | null | 自己紹介（ChuniSupportでは保持しないため常に `null`） |
+| `default_region` | null | 既定のリージョン（ChuniSupportでは保持しないため常に `null`） |
 | `player_name` | string | プレイヤー名 |
 | `title` | string \| null | スロット1の称号 |
 | `title_rarity` | string \| null | スロット1称号のレアリティ |
