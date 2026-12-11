@@ -13,7 +13,7 @@ reiwa互換APIは外部ツールとの互換性を持つエンドポイントで
 
 ## エラーレスポンス
 
-[chunirec互換APIのエラーレスポンス](/api/compat-chunirec/#エラーレスポンス)と同じ形式です。`error.code` は数値で、APIトークン未指定・無効、入力検証エラー、メンテナンス中、サーバー内部エラーなどは `503 service unavailable.` を返します。
+[chunirec互換APIのエラーレスポンス](/api/compat-chunirec/#エラーレスポンス)と同じ形式です。`error.code` は数値です。APIトークン未指定・無効は `403 invalid token.`、入力検証エラー、メンテナンス中、サーバー内部エラーなどは `503 service unavailable.` を返します。
 
 [レート制限](/api/#レートリミット)と[メンテナンス中の利用](/api/#メンテナンス中の利用)も共通です。メンテナンス遮断時は、本文に文字列の `maintenance_mode` を含めず、`Retry-After: 60` と `Cache-Control: no-store` ヘッダーを付けます。
 
