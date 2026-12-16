@@ -7,7 +7,10 @@
  * 末尾スラッシュを保証してエントリポイント URL を解決する。
  */
 export const resolveBookmarkletScriptUrl = (baseUrl: string, entrypoint: string): URL => {
-	const normalizedBaseUrl = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`
+	const parsedBaseUrl = new URL(baseUrl)
+	if (!parsedBaseUrl.pathname.endsWith('/')) {
+		parsedBaseUrl.pathname = `${parsedBaseUrl.pathname}/`
+	}
 	const normalizedEntrypoint = entrypoint.replace(/^\/+/, '')
-	return new URL(normalizedEntrypoint, normalizedBaseUrl)
+	return new URL(normalizedEntrypoint, parsedBaseUrl)
 }

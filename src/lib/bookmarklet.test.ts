@@ -30,3 +30,15 @@ test('エントリポイント先頭のスラッシュがあってもサブパ�
 		'https://dist.chunisupport.net/bookmarklet/main.js'
 	)
 })
+
+test('ベース URL にクエリ文字列やフラグメントがあってもサブパスを維持する', () => {
+	assert.equal(
+		resolveBookmarkletScriptUrl('https://dist.chunisupport.net/bookmarklet?channel=stable', 'main.js')
+			.href,
+		'https://dist.chunisupport.net/bookmarklet/main.js'
+	)
+	assert.equal(
+		resolveBookmarkletScriptUrl('https://dist.chunisupport.net/bookmarklet#section', 'main.js').href,
+		'https://dist.chunisupport.net/bookmarklet/main.js'
+	)
+})

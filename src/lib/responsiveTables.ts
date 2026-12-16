@@ -56,12 +56,61 @@ const VOID_ELEMENTS = new Set([
 
 const RAW_TEXT_ELEMENTS = new Set(['script', 'style'])
 
-/** タグ属性文字列に指定クラスが含まれるか判定する。 */
+/**
+ * 開始タグの属性文字列をクォートを考慮してパースし、
+ * 小文字化した属性名と値のマップを返す（重複属性は HTML 仕様に従い最初の値を優先）。
+ */
+const parseTagAttributes = (attrs: string): Map<string, string> => {
+	const map = new Map<string, string>()
+	let i = 0
+	while (i < attrs.length) {
+		while (i < attrs.length && /\s/.test(attrs[i])) i += 1
+		if (i >= attrs.length) break
+
+		const nameStart = i
+		while (i < attrs.length && !/[\s=/>"']/.test(attrs[i])) i += 1
+		if (i === nameStart) {
+			i += 1
+			continue
+		}
+		const name = attrs.slice(nameStart, i).toLowerCase()
+
+		while (i < attrs.length && /\s/.test(attrs[i])) i += 1
+
+		let value = ''
+		if (attrs[i] === '=') {
+			i += 1
+			while (i < attrs.length && /\s/.test(attrs[i])) i += 1
+			if (i < attrs.length && (attrs[i] === '"' || attrs[i] === "'")) {
+				const quote = attrs[i]
+				i += 1
+				const valStart = i
+				while (i < attrs.length && attrs[i] !== quote) i += 1
+				value = attrs.slice(valStart, i)
+				if (i < attrs.length) i += 1
+			} else {
+				const valStart = i
+				while (i < attrs.length && !/[\s>]/.test(attrs[i])) i += 1
+				value = attrs.slice(valStart, i)
+			}
+		}
+
+		if (!map.has(name)) {
+			map.set(name, value)
+		}
+	}
+	return map
+}
+
+/** タグ属性文字列に指定名の属性が存在するか判定する。 */
+const hasAttr = (attrs: string, attrName: string): boolean =>
+	parseTagAttributes(attrs).has(attrName.toLowerCase())
+
+/** タグ属性文字列の class 属性に指定クラスが含まれるか判定する。 */
 const hasClass = (attrs: string, className: string): boolean => {
-	const match = attrs.match(/\bclass\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/i)
-	if (!match) return false
-	const value = match[1] ?? match[2] ?? match[3] ?? ''
-	return value.split(/\s+/).includes(className)
+	const classValue = parseTagAttributes(attrs).get('class')
+	if (!classValue) return false
+	return classValue.split(/\s+/).includes(className)
 }
 
 /** 開始位置 `<` に対応するタグ終端 `>` のインデックスを返す。 */
@@ -115,13 +164,13 @@ const findMatchingTableEnd = (
 /** 指定タグに role 属性が未設定の場合のみ role を付与する。 */
 const addRoleIfMissing = (segment: string, tagPattern: string, role: string): string =>
 	segment.replace(new RegExp(`<(${tagPattern})(\\b[^>]*)>`, 'gi'), (full, tag: string, attrs: string) => {
-		if (/\brole\s*=/i.test(attrs)) return full
+		if (hasAttr(attrs, 'role')) return full
 		return `<${tag} role="${role}"${attrs}>`
 	})
 
 /** 単一の <table> 要素へ data-cs-table / data-label / role を付与する。 */
 const enhanceSingleTable = (fullMatch: string, tableAttrs: string, innerHtml: string): string => {
-	if (/\bdata-cs-table\s*=/i.test(tableAttrs)) return fullMatch
+	if (hasAttr(tableAttrs, 'data-cs-table')) return fullMatch
 
 	const theadMatch = innerHtml.match(/<thead\b[^>]*>([\s\S]*?)<\/thead>/i)
 	const tbodyMatch = innerHtml.match(/<tbody\b[^>]*>([\s\S]*?)<\/tbody>/i)
@@ -147,7 +196,7 @@ const enhanceSingleTable = (fullMatch: string, tableAttrs: string, innerHtml: st
 						/<td(\b[^>]*)>/gi,
 						(tdOpen: string, tdAttrs: string) => {
 							const label = headers[cellIndex++]
-							if (!label || /\bdata-label\s*=/i.test(tdAttrs)) return tdOpen
+							if (!label || hasAttr(tdAttrs, 'data-label')) return tdOpen
 							return `<td${tdAttrs} data-label="${escapeAttr(label)}">`
 						}
 					)
@@ -165,7 +214,7 @@ const enhanceSingleTable = (fullMatch: string, tableAttrs: string, innerHtml: st
 	withRoles = addRoleIfMissing(withRoles, 'th', 'columnheader')
 	withRoles = addRoleIfMissing(withRoles, 'td', 'cell')
 
-	const tableRoleAttr = /\brole\s*=/i.test(tableAttrs) ? '' : ' role="table"'
+	const tableRoleAttr = hasAttr(tableAttrs, 'role') ? '' : ' role="table"'
 	return `<table${tableAttrs}${tableRoleAttr} data-cs-table="${layout}">${withRoles}</table>`
 }
 

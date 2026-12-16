@@ -13,9 +13,16 @@ const pages = (
   )
 ).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
 
-const anchors: Record<string, string> = {
-  'chunirec互換api-compatchunirec20': '/api/compat-chunirec/',
-  'reiwa互換api-compatreiwa1': '/api/compat-reiwa/',
+const pageIds = new Set(pages.map((page) => page.id))
+const legacyAliases: ReadonlyArray<readonly [slug: string, pageId: string]> = [
+  ['chunirec互換api-compatchunirec20', 'api/compat-chunirec'],
+  ['reiwa互換api-compatreiwa1', 'api/compat-reiwa'],
+]
+const anchors: Record<string, string> = {}
+for (const [slug, pageId] of legacyAliases) {
+  if (pageIds.has(pageId)) {
+    anchors[slug] = `/${pageId}/`
+  }
 }
 for (const page of pages) {
   const { headings } = await render(page)

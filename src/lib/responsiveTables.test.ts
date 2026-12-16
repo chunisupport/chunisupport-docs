@@ -123,3 +123,28 @@ test('複数行ヘッダーでは thead の1行目の th だけを列ラベル�
 	assert.match(output, /<td role="cell" data-label="項目">id<\/td>/)
 	assert.match(output, /<td role="cell" data-label="説明">識別子<\/td>/)
 })
+
+test('data-class や属性値内の文字列を class 属性と誤認しない', () => {
+	const input =
+		'<div data-class="not-content" title=\'class="not-content"\' class="sl-markdown-content"><table><thead><tr><th>項目</th><th>説明</th></tr></thead><tbody><tr><td>id</td><td>識別子</td></tr></tbody></table></div>'
+
+	const output = enhanceResponsiveTablesHtml(input, { requireMarkdownContent: true })
+
+	assert.match(output, /<table role="table" data-cs-table="pair">/)
+})
+
+test('data-role や属性値内の文字列を role 属性と誤認せず role を付与する', () => {
+	const input =
+		'<table data-role="example" title=\'role="grid"\'><thead><tr><th>項目</th><th>説明</th></tr></thead><tbody><tr><td data-role="cell-example" title=\'role="gridcell"\'>id</td><td>識別子</td></tr></tbody></table>'
+
+	const output = enhanceResponsiveTablesHtml(input)
+
+	assert.match(
+		output,
+		/<table data-role="example" title='role="grid"' role="table" data-cs-table="pair">/
+	)
+	assert.match(
+		output,
+		/<td role="cell" data-role="cell-example" title='role="gridcell"' data-label="項目">id<\/td>/
+	)
+})
