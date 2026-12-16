@@ -72,3 +72,54 @@ test('表示を変えても表の意味が残るよう各要素へ role を付�
 	assert.match(output, /<thead role="rowgroup"><tr role="row"><th role="columnheader">項目<\/th><th role="columnheader">型<\/th>/)
 	assert.match(output, /<tbody role="rowgroup"><tr role="row"><td role="cell" data-label="項目">id<\/td>/)
 })
+
+test('.not-content 配下および .not-content 自身のテーブルは変換しない', () => {
+	const input =
+		'<div class="sl-markdown-content"><div class="not-content"><table><thead><tr><th>A</th><th>B</th></tr></thead><tbody><tr><td>1</td><td>2</td></tr></tbody></table></div><table class="not-content"><thead><tr><th>A</th><th>B</th></tr></thead><tbody><tr><td>1</td><td>2</td></tr></tbody></table><table><thead><tr><th>項目</th><th>説明</th></tr></thead><tbody><tr><td>x</td><td>y</td></tr></tbody></table></div>'
+
+	const output = enhanceResponsiveTablesHtml(input, { requireMarkdownContent: true })
+
+	assert.match(
+		output,
+		/<div class="not-content"><table><thead><tr><th>A<\/th><th>B<\/th><\/tr><\/thead><tbody><tr><td>1<\/td><td>2<\/td><\/tr><\/tbody><\/table><\/div>/
+	)
+	assert.match(
+		output,
+		/<table class="not-content"><thead><tr><th>A<\/th><th>B<\/th><\/tr><\/thead><tbody><tr><td>1<\/td><td>2<\/td><\/tr><\/tbody><\/table>/
+	)
+	assert.match(output, /<table role="table" data-cs-table="pair">/)
+})
+
+test('requireMarkdownContent 指定時は .sl-markdown-content 外のテーブルを変換しない', () => {
+	const input =
+		'<main><table><thead><tr><th>A</th><th>B</th></tr></thead><tbody><tr><td>1</td><td>2</td></tr></tbody></table><div class="sl-markdown-content"><table><thead><tr><th>A</th><th>B</th></tr></thead><tbody><tr><td>1</td><td>2</td></tr></tbody></table></div></main>'
+
+	const output = enhanceResponsiveTablesHtml(input, { requireMarkdownContent: true })
+
+	assert.match(
+		output,
+		/<main><table><thead><tr><th>A<\/th><th>B<\/th><\/tr><\/thead><tbody><tr><td>1<\/td><td>2<\/td><\/tr><\/tbody><\/table><div class="sl-markdown-content"><table role="table" data-cs-table="pair">/
+	)
+})
+
+test('既に role 属性を持つ要素には role を重複付与しない', () => {
+	const input =
+		'<table role="grid"><thead role="presentation"><tr role="row"><th role="columnheader">項目</th><th>説明</th></tr></thead><tbody><tr><td role="gridcell">id</td><td>ID</td></tr></tbody></table>'
+
+	const output = enhanceResponsiveTablesHtml(input)
+
+	assert.match(output, /<table role="grid" data-cs-table="pair">/)
+	assert.match(output, /<thead role="presentation"><tr role="row"><th role="columnheader">項目<\/th><th role="columnheader">説明<\/th>/)
+	assert.match(output, /<td role="gridcell" data-label="項目">id<\/td><td role="cell" data-label="説明">ID<\/td>/)
+})
+
+test('複数行ヘッダーでは thead の1行目の th だけを列ラベルとして使用する', () => {
+	const input =
+		'<table><thead><tr><th>項目</th><th>説明</th></tr><tr><th>補足1</th><th>補足2</th></tr></thead><tbody><tr><td>id</td><td>識別子</td></tr></tbody></table>'
+
+	const output = enhanceResponsiveTablesHtml(input)
+
+	assert.match(output, /<table role="table" data-cs-table="pair">/)
+	assert.match(output, /<td role="cell" data-label="項目">id<\/td>/)
+	assert.match(output, /<td role="cell" data-label="説明">識別子<\/td>/)
+})

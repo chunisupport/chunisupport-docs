@@ -6,8 +6,12 @@
  */
 import { getCollection, render } from 'astro:content'
 
-const docs = await getCollection('docs')
-const pages = docs.filter((entry) => entry.id.startsWith('api/') && entry.id !== 'api/index')
+const pages = (
+  await getCollection(
+    'docs',
+    (entry) => !entry.data.draft && entry.id.startsWith('api/') && entry.id !== 'api/index',
+  )
+).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
 
 const anchors: Record<string, string> = {
   'chunirec互換api-compatchunirec20': '/api/compat-chunirec/',

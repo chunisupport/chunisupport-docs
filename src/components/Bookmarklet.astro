@@ -3,8 +3,9 @@ import {
 	PUBLIC_BOOKMARKLET_ENTRYPOINT,
 	PUBLIC_BOOKMARKLET_URL,
 } from 'astro:env/server'
+import { resolveBookmarkletScriptUrl } from '../lib/bookmarklet'
 
-const scriptUrl = new URL(PUBLIC_BOOKMARKLET_ENTRYPOINT, PUBLIC_BOOKMARKLET_URL)
+const scriptUrl = resolveBookmarkletScriptUrl(PUBLIC_BOOKMARKLET_URL, PUBLIC_BOOKMARKLET_ENTRYPOINT)
 const bookmarklet = `javascript:(function(){var e=document.createElement("script");e.src="${scriptUrl}";document.body.appendChild(e)})();`
 ---
 
