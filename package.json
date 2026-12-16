@@ -10,7 +10,7 @@
     "dev": "astro dev",
     "start": "astro dev",
     "build": "astro check && astro build",
-    "test": "node --experimental-strip-types --test src/lib/legacyAnchorRedirect.test.ts src/lib/responsiveTables.test.ts",
+    "test": "node --experimental-strip-types --test src/lib/badgeMaker.test.ts src/lib/bookmarklet.test.ts src/lib/legacyAnchorRedirect.test.ts src/lib/responsiveTables.test.ts",
     "preview": "astro preview",
     "astro": "astro",
     "preview:workers": "npm run build && wrangler dev"

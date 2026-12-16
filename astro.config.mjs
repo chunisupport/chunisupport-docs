@@ -23,7 +23,9 @@ const responsiveTablesIntegration = () => ({
                         await visit(fullPath)
                     } else if (entry.name.endsWith('.html')) {
                         const original = await readFile(fullPath, 'utf8')
-                        const updated = enhanceResponsiveTablesHtml(original)
+                        const updated = enhanceResponsiveTablesHtml(original, {
+                            requireMarkdownContent: true,
+                        })
                         if (updated !== original) {
                             await writeFile(fullPath, updated, 'utf8')
                         }
@@ -60,6 +62,7 @@ export default defineConfig({
             PUBLIC_API_BASE_URL: envField.string({
                 context: 'server',
                 access: 'public',
+                url: true,
                 default: 'https://api.chunisupport.net',
             }),
             PUBLIC_STATIC_API_BASE_URL: envField.string({

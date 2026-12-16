@@ -88,6 +88,8 @@ const nonce = crypto.randomUUID()
 </div>
 
 <script>
+	import { buildBadgeOutput } from '../lib/badgeMaker'
+
 	for (const container of document.querySelectorAll<HTMLElement>('[data-badge-maker]')) {
 		const value = container.querySelector<HTMLElement>('[data-badge-maker-value]')
 		const fields = container.querySelectorAll<HTMLInputElement>('[data-badge-maker-param]')
@@ -96,18 +98,20 @@ const nonce = crypto.randomUUID()
 		let updateTimeout: ReturnType<typeof setTimeout> | null = null
 
 		const generateBadgeUrl = () => {
-			const label = container.dataset.badgeMakerLabel ?? ''
-			let resolvedEndpoint = container.dataset.badgeMakerEndpoint ?? ''
-			let resolvedLinkTo = container.dataset.badgeMakerLinkTo ?? ''
-			const baseUrl = container.dataset.badgeMakerBaseUrl ?? ''
-			const appUrl = container.dataset.badgeMakerAppUrl ?? ''
+			const params: Array<[string, string]> = []
 			for (const field of fields) {
 				const key = field.dataset.badgeMakerParamKey
-				resolvedEndpoint = resolvedEndpoint.replace(`:${key}`, encodeURIComponent(field.value))
-				resolvedLinkTo = resolvedLinkTo.replace(`:${key}`, encodeURIComponent(field.value))
+				if (key) params.push([key, field.value])
 			}
-			const badgeUrl = `https://img.shields.io/endpoint?url=${encodeURIComponent(`${baseUrl}${resolvedEndpoint}`)}`
-			if (value) value.textContent = `[![${label}](${badgeUrl})](${appUrl}${resolvedLinkTo})`
+			const { badgeUrl, markdown } = buildBadgeOutput({
+				label: container.dataset.badgeMakerLabel ?? '',
+				endpoint: container.dataset.badgeMakerEndpoint ?? '',
+				linkTo: container.dataset.badgeMakerLinkTo ?? '',
+				baseUrl: container.dataset.badgeMakerBaseUrl ?? '',
+				appUrl: container.dataset.badgeMakerAppUrl ?? '',
+				params,
+			})
+			if (value) value.textContent = markdown
 
 			if (updateTimeout) clearTimeout(updateTimeout)
 			updateTimeout = setTimeout(() => {
