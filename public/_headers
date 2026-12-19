@@ -1,3 +1,6 @@
 /announcements.json
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=300
+
+https://docs.chunisup-dev.f5.si/*
+  X-Robots-Tag: noindex
