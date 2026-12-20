@@ -34,7 +34,7 @@ chunirecとの互換性を持つエンドポイントです。`/v1` と同様に
 | 400 | `bad request.` | 互換仕様上の不正リクエスト。入力検証エラーは下記の503に変換されます |
 | 403 | `invalid token.` | APIトークン未指定・無効 |
 | 404 | `not found.` | 対象の楽曲・ユーザーが存在しない、または閲覧権限がない場合など |
-| 405 | `the requested method is not allowed.` | 互換仕様上のメソッド不許可 |
+| 405 | `the requested method is not allowed.` | 互換仕様上で許可されていないHTTPメソッド |
 | 429 | `too many requests.` | レート制限の超過 |
 | 503 | `service unavailable.` | 入力検証エラー、メンテナンス中、サーバー内部エラーなど |
 
@@ -42,7 +42,7 @@ chunirecとの互換性を持つエンドポイントです。`/v1` と同様に
 
 未登録パスとメソッド不一致は、認証・メンテナンス判定より前に404を返します。クライアント切断はHTTP 499として記録します。
 
-[レート制限](/api/#レートリミット)と[メンテナンス中の利用](/api/#メンテナンス中の利用)も参照してください。メンテナンス遮断時の本文も上記の503と同じ形式です。
+[レート制限](/api/#レートリミット)と[メンテナンス中の利用](/api/#メンテナンス中の利用)も参照してください。メンテナンス中の利用制限時の本文も上記の503と同じ形式です。
 
 ## GET `/compat/chunirec/2.0/music/showall`
 
@@ -252,7 +252,7 @@ Authorization: Bearer <APIトークン>
 | `records[].is_clear` | boolean | クリアランプが付いている場合 `true` |
 | `records[].is_fullcombo` | boolean | コンボランプがFULL COMBOまたはALL JUSTICEの場合 `true` |
 | `records[].is_alljustice` | boolean | コンボランプがALL JUSTICEの場合 `true` |
-| `records[].is_fullchain` | boolean | 金・鉑・虹のいずれかのフルチェインランプが付いている場合 `true` |
+| `records[].is_fullchain` | boolean | 金・プラチナ・虹のいずれかのフルチェインランプが付いている場合 `true` |
 | `records[].genre` | string | ジャンル名 |
 | `records[].updated_at` | string | レコード更新日時（`YYYY-MM-DDTHH:mm:ss+0900`形式） |
 | `records[].is_played` | boolean | 常に `true` |
