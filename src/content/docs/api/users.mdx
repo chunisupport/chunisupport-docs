@@ -1,6 +1,6 @@
 ---
 title: プレイヤー
-description: プレイヤー情報・RATING・公式指標履歴のAPI。
+description: プレイヤー情報・RATING・公式RATINGやOVER POWERの履歴を取得するAPI。
 sidebar:
   label: プレイヤー
   order: 3
@@ -142,8 +142,8 @@ Authorization: Bearer <APIトークン>
 | `rating` | number | 保存済みスコアから算出したレーティング |
 | `class_emblem_id` | number \| null | クラスエンブレムのマスタID。未設定時は `null` |
 | `class_emblem_base_id` | number \| null | クラスエンブレムベースのマスタID。未設定時は `null` |
-| `class_emblem` | string \| null | `class_emblem_id` に対応するマスタ名（`1`、`2`、`3`、`4`、`5`、`inf`）。未設定または解決できない場合は `null` |
-| `class_emblem_base` | string \| null | `class_emblem_base_id` に対応するマスタ名（`1`、`2`、`3`、`4`、`5`、`inf`）。未設定または解決できない場合は `null` |
+| `class_emblem` | string \| null | `class_emblem_id` に対応するマスタ名（`1`、`2`、`3`、`4`、`5`、`inf`）。未設定または対応する名称が見つからない場合は `null` |
+| `class_emblem_base` | string \| null | `class_emblem_base_id` に対応するマスタ名（`1`、`2`、`3`、`4`、`5`、`inf`）。未設定または対応する名称が見つからない場合は `null` |
 | `possession_id` | number | ポゼッションID（1: normal、2: silver、3: gold、4: platina、5: rainbow、6: kiwami） |
 | `possession` | string | ポゼッション名（`normal`、`silver`、`gold`、`platina`、`rainbow`、`kiwami`）。`kiwami` は極ポゼッションです。新規の連携では名称を参照してください |
 | `last_played_at` | string \| null | 最終プレイ日時（ISO8601） |
